@@ -7,19 +7,19 @@
 ## Historias de usuario y criterios de aceptación
 
 1. Como usuario, quiero consultar las tareas registradas para conocer las actividades de gestión de la biblioteca.
-   - **Criterio:** la lista muestra las cinco tareas con su título, prioridad y estado.
+  - **Criterio:** la lista muestra las cinco tareas con su título, prioridad y estado.
 
 2. Como usuario, quiero consultar el detalle de una tarea para conocer qué actividad debe realizarse.
-   - **Criterio:** al seleccionar una tarea se muestran su título, descripción, prioridad, estado e identificador de usuario.
+- **Criterio:** al seleccionar una tarea se muestran su título, descripción, prioridad, estado e identificador de usuario.
 
 3. Como usuario, quiero registrar una tarea para incorporar una nueva actividad de gestión.
-   - **Criterio:** el formulario futuro permitirá ingresar título, descripción y prioridad.
+- **Criterio:** el formulario futuro permitirá ingresar título, descripción y prioridad.
 
 4. Como usuario, quiero modificar una tarea para actualizar la información de una actividad.
-   - **Criterio:** una tarea podrá actualizar sus datos y los cambios deberán reflejarse en su consulta.
+- **Criterio:** una tarea podrá actualizar sus datos y los cambios deberán reflejarse en su consulta.
 
 5. Como usuario, quiero eliminar una tarea para retirar actividades que ya no deban mantenerse registradas.
-   - **Criterio:** al eliminar una tarea, esta dejará de aparecer en el listado.
+- **Criterio:** al eliminar una tarea, esta dejará de aparecer en el listado.
 
 ## Modelo de datos
 
@@ -57,3 +57,16 @@ Los datos de prueba corresponden a cinco actividades relacionadas con usuarios, 
 | DELETE | `/tasks/:id` | Eliminar una tarea. |
 
 La API todavía no está conectada. Estos endpoints representan las operaciones previstas para el desarrollo posterior.
+
+## API de tareas
+
+Actualmente TaskFlow consulta tareas reales mediante peticiones HTTP asíncronas (`Future` y `async/await`) con **Dio**, siguiendo el recorrido `TaskApiService` → `RemoteTaskRepository` → `TasksViewModel`.
+
+- **URL exacta:** `https://jsonplaceholder.typicode.com/todos`
+- **Parámetro `userId` elegido:** `userId=2` (valor configurado en la constante `userId` dentro de `TaskApiService`; reemplaza `2` por el valor válido que elegiste entre `1` y `10`).
+- **Campos recibidos desde la API:** `userId`, `id`, `title` y `completed`.
+- **Valores completados por defecto en `Task.fromJson`:**
+  - `isCompleted`: mapeado desde `completed` (o `isCompleted` en datos locales).
+  - `description`: `'Sin descripción (API)'` (la API de prueba no incluye este campo).
+  - `priority`: `'Sin prioridad (API)'` (la API de prueba no incluye este campo).
+- **Comportamiento al marcar una tarea:** cambiar el estado de completado (`toggleCompleted` / `save`) actualiza únicamente la copia en memoria dentro de `RemoteTaskRepository`. Al reiniciar la aplicación o volver a consultar la API, los cambios locales no persisten en el servidor.
