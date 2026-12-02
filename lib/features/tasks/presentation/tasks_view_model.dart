@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/task_repository.dart';
 import '../domain/task.dart';
+import '../../../core/task_failure.dart';
 
 class TasksViewModel extends ChangeNotifier {
   TasksViewModel(this._repository);
@@ -22,10 +23,13 @@ class TasksViewModel extends ChangeNotifier {
 
     try {
       _tasks = await _repository.getTasks();
+    } on TaskFailure catch (failure) {
+      _tasks = [];
+      errorMessage = failure.message;
     } catch (error) {
       _tasks = [];
-      errorMessage = 'No se pudieron cargar las tareas.';
-      debugPrint('Error al cargar tareas: $error');
+      errorMessage = 'Ocurrió un problema inesperado.';
+      debugPrint('Error inesperado: $error');
     } finally {
       isLoading = false;
       notifyListeners();
